@@ -31,7 +31,7 @@ module TransactionRetry
 
           begin
             transaction_without_retry(**objects, &block)
-          rescue ::ActiveRecord::TransactionIsolationConflict, *retry_on
+          rescue ::ActiveRecord::TransactionIsolationConflict, ::ActiveRecord::Deadlocked, *retry_on
             raise if retry_count >= max_retries
             raise if tr_in_nested_transaction?
 
@@ -41,6 +41,8 @@ module TransactionRetry
             type_s = case $ERROR_INFO
                      when ::ActiveRecord::TransactionIsolationConflict
                        'Transaction isolation conflict'
+                     when ::ActiveRecord::Deadlocked
+                       'Database deadlock'
                      else
                        $ERROR_INFO.class.name
                      end
