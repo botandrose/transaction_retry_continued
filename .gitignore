@@ -6,3 +6,5 @@ pkg/*
 test/log/*.log
 coverage
 gemfiles/*/Gemfile.*lock
+.ruby-version
+.ruby-gemset
